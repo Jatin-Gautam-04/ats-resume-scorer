@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+venv/
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.audit/
+.local/
+test_artifacts/
+backend/logs/
+logs/
+.streamlit/secrets.toml
+frontend/.streamlit/secrets.toml
+/output/
+/tmp/

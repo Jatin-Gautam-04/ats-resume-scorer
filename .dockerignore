@@ -1,0 +1,12 @@
+*
+!requirements.txt
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+!Dockerfile
+**/__pycache__/
+**/*.pyc
+backend/logs/
+frontend/.streamlit/
+.env
