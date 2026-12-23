@@ -12,11 +12,16 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND_PORT = 18761
 BACKEND_URL = f"http://127.0.0.1:{BACKEND_PORT}"
+RUNTIME_SETTINGS = (
+    "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_KEY", "SUPABASE_JWT_SECRET",
+    "GROQ_API_KEY", "GROQ_MODEL", "AUTH_REDIRECT_URL", "SENTENCE_TRANSFORMER_MODEL",
+)
 
 
 @st.cache_resource
@@ -39,6 +44,14 @@ def start_backend():
     with lock:
         if not processes or processes[0].poll() is not None:
             os.environ["BACKEND_URL"] = BACKEND_URL
+            # Load root-level Streamlit secrets before spawning the API.
+            try:
+                for name in RUNTIME_SETTINGS:
+                    value = st.secrets.get(name)
+                    if isinstance(value, str) and value:
+                        os.environ[name] = value
+            except StreamlitSecretNotFoundError:
+                pass
             process = subprocess.Popen(
                 [
                     sys.executable, "-m", "uvicorn", "backend.main:app",
